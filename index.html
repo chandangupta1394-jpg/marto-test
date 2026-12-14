@@ -1,1 +1,990 @@
-<h1>Marto Test</h1>
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#bbf7d0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Marto — Daily Needs &amp; Hot Fast Food</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- SPLASH SCREEN -->
+  <div id="martoSplashScreen" class="fixed inset-0 z-[100] bg-gradient-to-br from-emerald-700 via-teal-700 to-orange-500 flex flex-col items-center justify-center text-white transition-opacity duration-300">
+    <div class="w-20 h-20 rounded-3xl bg-white/20 backdrop-blur border-2 border-white/60 flex items-center justify-center text-4xl shadow-2xl mb-3">🛍️</div>
+    <h1 id="splashAppName" class="text-3xl font-extrabold tracking-tight">MARTO <span class="text-amber-300">in</span></h1>
+    <p class="text-xs text-white/90 font-semibold mt-1">Daily Needs • Hot Fast Food</p>
+  </div>
+
+  <!-- OFFLINE BANNER -->
+  <div id="offlineBanner" class="hidden fixed top-0 left-0 right-0 z-[95] bg-red-600 text-white text-[11px] font-extrabold text-center py-1.5 px-3 shadow-md">
+    ⚠️ Internet band hai — Kripya network check karein
+  </div>
+
+  <!-- ==================== BLINKIT-STYLE LOGIN SCREEN ==================== -->
+  <div id="blinkitLoginScreen" class="hidden fixed inset-0 z-[85] bg-white flex flex-col justify-between overflow-hidden">
+    <!-- Top Skip Login Button -->
+    <div class="relative z-20 flex justify-end p-3.5">
+      <button type="button" onclick="skipBlinkitLogin()" class="bg-white/95 hover:bg-gray-100 text-gray-800 border border-gray-200 text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-md">Skip login</button>
+    </div>
+
+    <!-- 3 Rows Horizontally Moving Products -->
+    <div class="space-y-2.5 overflow-hidden py-1 -mt-6 opacity-95">
+      <div id="loginMarqueeRow1" class="login-marquee-track-left gap-2.5"></div>
+      <div id="loginMarqueeRow2" class="login-marquee-track-right gap-2.5"></div>
+      <div id="loginMarqueeRow3" class="login-marquee-track-left gap-2.5"></div>
+    </div>
+
+    <!-- Bottom Login Form Card -->
+    <div class="relative z-20 bg-gradient-to-t from-white via-white to-white/90 pt-4 pb-6 px-5 text-center space-y-3 shadow-[0_-15px_30px_rgba(255,255,255,0.95)]">
+      <div onclick="handleSecretLogoTap()" class="w-16 h-16 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-3xl font-extrabold mx-auto shadow-lg cursor-pointer">🛍️</div>
+      <div>
+        <h2 id="loginScreenAppName" class="text-2xl font-extrabold text-gray-900 tracking-tight">Marto <span class="text-emerald-600">in</span></h2>
+        <p class="text-xs text-gray-500 font-semibold mt-0.5">Kirana aur Garama-Garam Fast Food, Seedha Ghar Par</p>
+      </div>
+      <div class="max-w-sm mx-auto space-y-2.5 text-left">
+        <input id="loginNameInput" type="text" placeholder="Apna Naam likhein *" class="w-full bg-gray-50 border border-gray-300 rounded-2xl px-4 py-3 text-xs font-bold focus:outline-none focus:border-emerald-600" />
+        <div class="flex items-center bg-gray-50 border border-gray-300 rounded-2xl px-3.5 py-2.5 focus-within:border-emerald-600">
+          <span class="text-xs font-extrabold text-gray-800 pr-2.5 border-r border-gray-300">🇮🇳 +91</span>
+          <input id="loginMobileInput" type="tel" maxlength="10" placeholder="Enter mobile number *" class="flex-1 bg-transparent pl-2.5 text-xs font-extrabold outline-none" />
+        </div>
+        <input id="loginRefInput" type="tel" maxlength="10" placeholder="Dost ka Referral Mobile (Optional)" class="w-full bg-amber-50/60 border border-amber-200 rounded-xl px-3.5 py-2 text-[11px] font-semibold" />
+        <button type="button" onclick="submitBlinkitLogin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-lg">Continue</button>
+      </div>
+      <p class="text-[10px] text-gray-400">Blue Tick verification ke liye Profile mein WhatsApp PIN daalein</p>
+    </div>
+  </div>
+
+  <!-- ==================== BLINKIT-STYLE DYNAMIC GRADIENT HEADER ==================== -->
+  <header id="mainTopHeader" class="sticky top-0 z-40 header-grad-daily shadow-xs transition-colors duration-300">
+    <div class="max-w-3xl mx-auto px-3.5 pt-2.5 pb-2.5 space-y-2">
+      <!-- Top Row: App Name + Delivery Time + Address | Round Coins + Profile DP -->
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0 flex-1">
+          <div onclick="handleSecretLogoTap()" class="inline-flex items-center gap-1 cursor-pointer select-none">
+            <span id="headerAppName" class="text-xs font-extrabold text-gray-900 tracking-tight">Marto</span>
+            <span class="text-xs font-black text-emerald-700">in</span>
+            <button type="button" onclick="event.stopPropagation(); openLiveEditModal('header')" class="live-edit-only bg-blue-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded ml-1">✏️ Edit</button>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <h1 id="headerDeliveryTime" class="text-xl font-extrabold text-gray-950 leading-tight tracking-tight">20 minutes</h1>
+          </div>
+          <button type="button" onclick="setCustomerTab('profile')" class="flex items-center gap-1 text-[11px] font-bold text-gray-700 truncate max-w-full mt-0.5">
+            <span id="headerAddressLine" class="truncate">HOME - Sukrauli, Apna Area &amp; Pata Chunein</span>
+            <span class="text-[10px] shrink-0">▼</span>
+          </button>
+        </div>
+
+        <!-- Right Icons: Round Gold Coin Pill + Profile Avatar with Blue Tick -->
+        <div class="flex items-center gap-2 shrink-0 pt-1">
+          <button type="button" id="headerCoinBox" onclick="openCoinHistoryModal()" class="bg-amber-400/95 hover:bg-amber-400 border border-amber-500/40 text-gray-950 rounded-full px-2.5 py-1.5 shadow-xs flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-amber-600 text-white text-[10px] font-black flex items-center justify-center shadow-inner">🪙</span>
+            <span id="headerCoinCount" class="text-xs font-extrabold">0</span>
+          </button>
+          <button type="button" onclick="setCustomerTab('profile')" class="relative w-9 h-9 rounded-full bg-white border border-gray-200 shadow-xs flex items-center justify-center">
+            <img id="headerProfileDpImg" src="" class="hidden w-full h-full rounded-full object-cover" />
+            <svg id="headerProfileDefaultSvg" class="w-5 h-5 text-gray-800" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+            <span id="headerBlueTickBadge" class="hidden absolute -bottom-1 -right-1 bg-white rounded-full p-0.5 shadow-xs"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Integrated Search Bar with Inside Mic Button -->
+      <div class="relative flex items-center bg-white border border-gray-200/90 rounded-2xl shadow-sm px-3 py-2">
+        <svg class="w-4 h-4 text-gray-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="searchInput" type="text" oninput="renderProducts()" placeholder='Search "chini", "sarso tel", "momos"...' class="flex-1 bg-transparent px-2.5 text-xs font-semibold text-gray-900 outline-none" />
+        <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden text-gray-400 hover:text-gray-700 text-xs font-extrabold px-1.5">✕</button>
+        <span class="h-4 w-[1px] bg-gray-200 mx-1"></span>
+        <button type="button" id="voiceSearchBtn" onclick="startVoiceSearch()" aria-label="Voice Search" class="p-1 text-gray-700 hover:text-emerald-700">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- LIVE EDIT MODE BAR (ONLY FOR AUTHORIZED ADMIN/STAFF) -->
+    <div id="liveEditTopStrip" class="hidden bg-blue-950 text-white px-3 py-1.5 text-xs">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold text-amber-300">🛡️ Staff Mode</span>
+          <button type="button" id="liveEditToggleBtn" onclick="toggleLiveEditMode()" class="bg-white/15 border border-white/30 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full">✏️ Edit Mode: OFF</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="openAdminPanel()" class="bg-emerald-500 text-gray-950 text-[11px] font-extrabold px-2.5 py-1 rounded-lg">⚙️ Control Panel</button>
+          <button type="button" onclick="staffLogout()" class="bg-red-600 text-white text-[11px] font-bold px-2 py-1 rounded-lg">Exit</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CUSTOMER VIEW ==================== -->
+  <main id="customerSection" class="max-w-3xl mx-auto px-2.5 pt-2">
+
+    <!-- ==================== TAB 1: HOME ==================== -->
+    <div id="tabHome" class="space-y-3">
+
+      <!-- STORE CLOSED STRIP -->
+      <div id="storeClosedStrip" class="hidden bg-red-600 text-white rounded-xl px-3 py-2 text-xs font-extrabold text-center shadow-sm">
+        🔴 Dukaan abhi band hai — Kal subah fir order karein
+      </div>
+
+      <!-- 1. PARCHA / LIST PHOTO SE ORDER KAREIN -->
+      <div id="parchaOrderStrip" onclick="openParchaOrderModal()" class="relative bg-emerald-50 border border-emerald-300/90 rounded-2xl px-3 py-2.5 flex items-center justify-between cursor-pointer shadow-xs">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-2xl shrink-0">📝</span>
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-emerald-950 truncate">Parcha / List Photo Se Order Karein</p>
+            <p class="text-[10.5px] text-emerald-700 truncate">Kagaz par likhi list ki photo bhejein — 1 tap mein!</p>
+          </div>
+        </div>
+        <span class="bg-emerald-700 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl shrink-0 shadow-xs">📷 Photo</span>
+      </div>
+
+      <!-- 2. TOP SMOOTH SWIPE BANNER (MOVED BELOW PARCHA STRIP) -->
+      <div class="relative">
+        <div id="bannerContainer" class="banner-fixed-box shadow-sm bg-gradient-to-r from-emerald-700 to-teal-600 text-white">
+          <div id="bannerSlideContent" class="banner-smooth-track no-scrollbar"></div>
+          <button type="button" onclick="moveBanner(-1)" class="absolute left-1.5 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-black/35 text-white text-sm font-extrabold flex items-center justify-center">‹</button>
+          <button type="button" onclick="moveBanner(1)" class="absolute right-1.5 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-black/35 text-white text-sm font-extrabold flex items-center justify-center">›</button>
+          <div id="bannerDots" class="absolute bottom-1.5 left-0 right-0 flex justify-center gap-1 z-10"></div>
+        </div>
+        <button type="button" onclick="openAdminTabDirect('banners')" class="live-edit-only absolute top-2 right-2 z-20 bg-blue-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg shadow">✏️ Edit Banner</button>
+      </div>
+
+      <!-- 3. LARGE CONNECTED SECTION TABS (DAILY NEEDS + HOT FAST FOOD) + THEMED AREA -->
+      <div class="space-y-0">
+        <!-- Section Tabs Row -->
+        <div id="mainSectionsBar" class="flex items-stretch gap-2 overflow-x-auto no-scrollbar pb-0"></div>
+
+        <!-- Connected Themed Container -->
+        <div id="sectionThemedContainer" class="sec-theme-mint border-2 rounded-b-3xl rounded-tr-3xl p-2.5 space-y-2.5 shadow-xs transition-colors duration-300">
+          <div class="flex items-center justify-between px-0.5">
+            <span id="activeSectionTitleLabel" class="text-xs font-extrabold text-gray-900">🛒 Daily Needs Categories</span>
+            <button type="button" onclick="openLiveEditModal('add_product')" class="live-edit-only bg-emerald-700 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg">+ Add Product</button>
+          </div>
+
+          <!-- Categories Strip for Active Section -->
+          <div id="categoryStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+          <!-- Section Featured Products Grid -->
+          <div id="sectionFeaturedGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+          <!-- See All Products Button -->
+          <button type="button" onclick="scrollToAllProducts()" class="w-full bg-white/95 hover:bg-white text-gray-900 border border-gray-200/80 text-xs font-extrabold py-2.5 rounded-2xl shadow-xs flex items-center justify-center gap-1">
+            <span>See all products</span>
+            <span>›</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. SIDE-BY-SIDE: SASTA FAMILY COMBO (LEFT) & AAJ KI LOOT DEAL (RIGHT - RED) -->
+      <div id="comboLootRow" class="grid grid-cols-2 gap-2.5">
+        <!-- Left: Sasta Family Combo -->
+        <div id="familyComboCardBox" class="relative bg-amber-50 border-2 border-amber-300 rounded-2xl p-2.5 flex flex-col justify-between shadow-xs">
+          <button type="button" onclick="openAdminTabDirect('settings')" class="live-edit-only absolute top-1.5 right-1.5 bg-blue-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">✏️</button>
+          <div class="flex items-center justify-between gap-1 mb-1.5">
+            <span class="text-[11px] font-extrabold text-amber-950 leading-tight">📦 Sasta Family Combo</span>
+            <span class="bg-amber-200 text-amber-950 text-[8.5px] font-extrabold px-1.5 py-0.5 rounded">Bachat</span>
+          </div>
+          <div id="familyComboCardBody" class="flex-1 flex flex-col justify-between"></div>
+        </div>
+
+        <!-- Right: Aaj Ki Loot Deal! (Bright Red Highlight) -->
+        <div id="lootDealCardBox" class="relative bg-gradient-to-br from-red-600 to-rose-700 text-white rounded-2xl p-2.5 flex flex-col justify-between shadow-md">
+          <button type="button" onclick="openAdminTabDirect('settings')" class="live-edit-only absolute top-1.5 right-1.5 bg-white text-red-700 text-[9px] font-extrabold px-1.5 py-0.5 rounded">✏️</button>
+          <div class="flex items-center justify-between gap-1 mb-1.5">
+            <span class="text-[11px] font-extrabold text-amber-300 leading-tight">🔥 Aaj Ki Loot Deal!</span>
+            <span id="lootDealTimer" class="bg-black/30 text-white text-[8.5px] font-extrabold px-1.5 py-0.5 rounded">08:29:44</span>
+          </div>
+          <div id="lootDealCardBody" class="flex-1 flex flex-col justify-between"></div>
+        </div>
+      </div>
+
+      <!-- 5. TOP SHELVES & ALL PRODUCTS FEED -->
+      <div id="homeTopShelfContainer" class="space-y-2.5"></div>
+      <div id="allProductsAnchor" class="pt-1">
+        <div id="homeFeedContainer" class="space-y-3">
+          <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
+
+      <div id="infiniteScrollTrigger" class="py-3 text-center">
+        <button type="button" id="loadMoreBtn" onclick="loadMoreProducts()" class="hidden bg-white border border-emerald-300 text-emerald-800 text-xs font-extrabold px-5 py-2 rounded-xl shadow-xs">Aur Samaan Dekhein ↓</button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: CATEGORIES DIRECTORY ==================== -->
+    <div id="tabCategories" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-gray-100 space-y-3">
+        <h2 class="text-base font-extrabold text-gray-900">📂 Sabhi Categories</h2>
+        <div id="allCategoriesDirectory" class="space-y-4"></div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: MY ORDERS + ORDER AGAIN ==================== -->
+    <div id="tabOrders" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-gray-100 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-gray-900">📦 Mere Orders</h2>
+            <p class="text-[11px] text-gray-500">Order par tap karke live 🛵 bike tracking dekhein</p>
+          </div>
+        </div>
+        <div id="myOrdersList" class="space-y-2.5 text-xs text-gray-500">Abhi tak koi order nahi hai.</div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: HELP + SUJHAV ==================== -->
+    <div id="tabHelp" class="hidden space-y-3">
+      <div class="bg-white p-1.5 rounded-2xl border border-gray-200 grid grid-cols-2 gap-1.5 shadow-xs">
+        <button type="button" id="helpSubBtnChat" onclick="setHelpSubTab('chat')" class="bg-emerald-700 text-white text-xs font-extrabold py-2 rounded-xl">💬 Help &amp; Chat</button>
+        <button type="button" id="helpSubBtnSuggest" onclick="setHelpSubTab('suggest')" class="bg-gray-100 text-gray-700 text-xs font-extrabold py-2 rounded-xl">💡 Sujhav / Demand</button>
+      </div>
+
+      <div id="helpSubPaneChat" class="space-y-3">
+        <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-gray-100 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold text-gray-900">📞 Direct Store Support</h2>
+            <p class="text-xs text-gray-500 mt-0.5">Order ya saman ki jaankari ke liye call karein</p>
+          </div>
+          <a id="helplineCallBtn" href="tel:+918400624480" class="bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs shrink-0">📞 Call</a>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-gray-100">
+          <h3 class="text-xs font-extrabold text-gray-700 uppercase mb-2">💬 Store Admin Se Baat</h3>
+          <div id="helpNoProfileMsg" class="hidden text-center py-6">
+            <p class="text-xs text-gray-600 mb-2">Chat karne ke liye pehle apna Mobile Number Profile mein save karein.</p>
+            <button type="button" onclick="setCustomerTab('profile')" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl">👤 Profile Banayein</button>
+          </div>
+          <div id="helpChatArea" class="hidden">
+            <div id="customerChatBox" class="h-60 overflow-y-auto bg-gray-50 rounded-xl p-2.5 space-y-2 border border-gray-100 mb-2.5"></div>
+            <div class="flex gap-2">
+              <input id="customerChatInput" type="text" placeholder="Apna sawaal likhein..." class="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-xs" />
+              <button type="button" onclick="sendCustomerChat()" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl">Bhejein</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="helpSubPaneSuggest" class="hidden">
+        <div class="bg-white rounded-2xl p-4 shadow-xs border border-gray-100 space-y-3">
+          <h2 class="text-base font-extrabold text-gray-900">💡 Naya Samaan Mangwayein / Sujhav</h2>
+          <input id="sugName" type="text" placeholder="Aapka Naam" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-xs" />
+          <input id="sugMobile" type="tel" maxlength="10" placeholder="Mobile Number (Optional)" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-xs" />
+          <textarea id="sugText" rows="4" placeholder="Koi naya saman ya fast food item chahiye to likhein..." class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-xs"></textarea>
+          <button type="button" onclick="submitSuggestion()" class="w-full bg-emerald-600 text-white font-bold text-xs py-3 rounded-xl">💡 Suggestion Bhejein</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 5: PROFILE (BLUE TICK + COINS + REFER + SAVED) ==================== -->
+    <div id="tabProfile" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-gray-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-gray-900 flex items-center gap-1.5">
+            <span>👤 Mera Profile</span>
+            <span id="profileVerifiedBadge" class="hidden"></span>
+          </h2>
+          <button type="button" onclick="openLoginScreen()" class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">🔄 Switch ID</button>
+        </div>
+
+        <!-- DP Upload -->
+        <div class="bg-gray-50 border border-gray-200 rounded-2xl p-3 flex items-center gap-3">
+          <img id="profDpPreview" src="" alt="DP" class="hidden w-14 h-14 rounded-full object-cover border-2 border-emerald-600 shrink-0" />
+          <div id="profDpPlaceholder" class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl font-extrabold shrink-0">👤</div>
+          <div class="flex-1 min-w-0 space-y-1">
+            <p class="text-xs font-extrabold text-gray-900">Profile Photo (DP)</p>
+            <div class="flex gap-1.5">
+              <label class="bg-emerald-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl cursor-pointer">
+                📷 Upload
+                <input type="file" accept="image/*" onchange="handleCustomerDpUpload(event)" class="hidden" />
+              </label>
+              <button type="button" id="profDpRemoveBtn" onclick="removeCustomerDp()" class="hidden bg-red-100 text-red-700 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">🗑️</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Refer & Earn Card -->
+        <div id="profileReferCard" class="bg-gray-900 text-white rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-amber-300">🤝 Dost Ko Bhejo, Coins Pao!</span>
+            <span id="referRewardPill" class="bg-amber-400 text-gray-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full">+100 Coins</span>
+          </div>
+          <p class="text-[11px] text-gray-300 leading-snug">Dost ke pehle delivered order par aapko aur dost dono ko Coins milenge!</p>
+          <button type="button" onclick="shareReferralLink()" class="w-full bg-emerald-500 text-gray-950 text-xs font-extrabold py-2.5 rounded-xl">📲 WhatsApp Par Link Share Karein</button>
+        </div>
+
+        <!-- Profile Fields -->
+        <div class="space-y-2.5">
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">Poora Naam *</label>
+            <input id="profName" type="text" placeholder="Apna naam likhein" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-xs mt-1" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">Mobile Number (10 Digits) *</label>
+            <input id="profMobile" type="tel" maxlength="10" placeholder="10 ank ka mobile number" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-xs mt-1" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">🏘️ Apna Area / Gaon Chunein *</label>
+            <select id="profZoneSelect" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-xs mt-1 bg-white font-semibold"></select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">Poora Pata (Gaon / Mohalla / Landmark) *</label>
+            <input id="profAddress" type="text" placeholder="Ghar ka pata aur landmark likhein" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-xs mt-1" />
+          </div>
+          <input id="profLandmark" type="hidden" />
+          <div class="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 gap-2">
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold text-gray-700">📍 Ghar Ki Satellite Location</p>
+              <p id="profLocText" class="text-[10px] text-gray-500 truncate">Abhi save nahi hai</p>
+            </div>
+            <button type="button" onclick="openLocationPickerModal('profile')" class="bg-white border border-gray-300 text-gray-800 text-[11px] font-bold px-3 py-1.5 rounded-lg shrink-0">📍 Pin Lagayein</button>
+          </div>
+
+          <button type="button" onclick="saveCustomerProfile()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm py-3 rounded-2xl shadow-md">💾 Profile Save Karein</button>
+
+          <!-- WhatsApp PIN for Blue Tick -->
+          <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <label class="text-[10.5px] font-extrabold text-sky-950">☑️ Blue Tick WhatsApp PIN:</label>
+            <input id="profPin" type="tel" maxlength="4" placeholder="4-digit PIN" class="w-28 bg-white border border-sky-300 rounded-lg px-2.5 py-1 text-xs font-extrabold tracking-widest text-center" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== FLOATING VIEW CART PILL (NO X BUTTON) ==================== -->
+  <div id="floatingCartBar" onclick="openCheckoutModal()" class="hidden fixed bottom-[74px] left-4 right-4 max-w-md mx-auto z-30 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-3.5 py-2.5 shadow-xl flex items-center justify-between gap-2 cursor-pointer">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div id="floatingCartThumbs" class="flex -space-x-2 shrink-0"></div>
+      <div class="min-w-0">
+        <p class="text-xs font-extrabold leading-tight">View cart</p>
+        <p id="cartSummaryCount" class="text-[10.5px] text-emerald-100 font-bold truncate">0 items • ₹0</p>
+      </div>
+    </div>
+    <span class="w-7 h-7 rounded-full bg-emerald-800/60 flex items-center justify-center text-sm font-extrabold shrink-0">›</span>
+  </div>
+
+  <!-- ==================== 5-TAB FLOATING CAPSULE BOTTOM NAVIGATION ==================== -->
+  <nav id="customerBottomNav" class="fixed bottom-2.5 left-3 right-3 max-w-2xl mx-auto z-40 bg-white/95 backdrop-blur border border-gray-200/90 rounded-full shadow-[0_8px_24px_rgba(15,23,42,0.12)] px-2">
+    <div class="grid grid-cols-5 h-14">
+      <button type="button" onclick="setCustomerTab('home')" id="navBtnHome" class="flex flex-col items-center justify-center text-emerald-700 font-extrabold text-[10px]">
+        <svg class="w-5 h-5 mb-0.5 nav-icon-svg" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" onclick="setCustomerTab('categories')" id="navBtnCategories" class="flex flex-col items-center justify-center text-gray-500 font-bold text-[10px]">
+        <svg class="w-5 h-5 mb-0.5 nav-icon-svg" fill="currentColor" viewBox="0 0 24 24"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg>
+        <span>Categories</span>
+      </button>
+      <button type="button" onclick="setCustomerTab('orders')" id="navBtnOrders" class="relative flex flex-col items-center justify-center text-gray-500 font-bold text-[10px]">
+        <span id="activeOrderDot" class="hidden absolute top-2 right-5 w-2 h-2 bg-emerald-500 rounded-full red-dot-pulse"></span>
+        <svg class="w-5 h-5 mb-0.5 nav-icon-svg" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l4.59-4.58L18 11l-6 6z"/></svg>
+        <span>Orders</span>
+      </button>
+      <button type="button" onclick="setCustomerTab('help')" id="navBtnHelp" class="relative flex flex-col items-center justify-center text-gray-500 font-bold text-[10px]">
+        <span id="helpReplyDot" class="hidden absolute top-2 right-5 w-2 h-2 bg-red-600 rounded-full red-dot-pulse"></span>
+        <svg class="w-5 h-5 mb-0.5 nav-icon-svg" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        <span>Help</span>
+      </button>
+      <button type="button" onclick="setCustomerTab('profile')" id="navBtnProfile" class="relative flex flex-col items-center justify-center text-gray-500 font-bold text-[10px]">
+        <img id="navProfileDpImg" src="" class="hidden w-5 h-5 rounded-full object-cover border border-emerald-600 mb-0.5" />
+        <svg id="navProfileDefaultIcon" class="w-5 h-5 mb-0.5 nav-icon-svg" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        <span id="profileNavLabel">Profile</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== PRODUCT DETAIL BOTTOM SHEET ==================== -->
+  <div id="productDetailModal" onclick="if(event.target===this) closeProductDetailModal()" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="app-fullscreen-sheet sheet-animate bg-white flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b flex items-center justify-between bg-white shrink-0">
+        <button type="button" onclick="closeProductDetailModal()" class="bg-gray-100 text-gray-800 text-xs font-extrabold px-3 py-1.5 rounded-xl">← Back</button>
+        <span class="text-xs font-extrabold text-gray-600">Product Details</span>
+        <button type="button" id="pdLiveEditBtn" class="hidden bg-blue-600 text-white text-xs font-extrabold px-2.5 py-1.5 rounded-xl">✏️ Edit</button>
+      </div>
+      <div id="productDetailScrollArea" class="p-4 overflow-y-auto flex-1 space-y-4">
+        <div id="productDetailBody" class="space-y-3"></div>
+        <div id="pdRelatedWrap" class="hidden pt-3 border-t border-gray-200">
+          <h4 class="text-xs font-extrabold text-gray-900 mb-2">✨ Iske Saath Yeh Bhi Dekhein</h4>
+          <div id="pdRelatedGrid" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+      </div>
+      <!-- Sticky Bottom Action Bar -->
+      <div id="pdStickyFooter" class="px-4 py-3 border-t bg-white flex items-center justify-between gap-3 shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 2-STEP CLEAN CART & CHECKOUT MODAL ==================== -->
+  <div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="app-fullscreen-sheet sheet-animate bg-white flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b flex items-center justify-between bg-white shrink-0">
+        <button type="button" id="chkBackBtn" onclick="handleCheckoutBack()" class="bg-gray-100 text-gray-800 text-xs font-extrabold px-3 py-1.5 rounded-xl">← Back</button>
+        <h3 id="chkModalHeaderTitle" class="text-sm font-extrabold text-gray-900">🛒 Mera Cart</h3>
+        <button type="button" onclick="closeCheckoutModal()" class="text-gray-500 font-bold text-base px-2">✕</button>
+      </div>
+
+      <!-- STEP 1: REVIEW CART + RELATED PRODUCTS -->
+      <div id="checkoutStep1" class="p-4 overflow-y-auto flex-1 space-y-3.5">
+        <div class="bg-gray-50 border rounded-2xl p-3 flex items-center justify-between">
+          <div>
+            <p id="chkCustSummaryLine" class="text-xs font-extrabold text-gray-900">Order for Guest</p>
+            <p id="chkStep1DeliveryTime" class="text-[11px] font-bold text-emerald-700 mt-0.5">⚡ Delivery in 20 minutes</p>
+          </div>
+          <button type="button" onclick="goToCheckoutStep2()" class="text-xs font-extrabold text-emerald-700">Change</button>
+        </div>
+
+        <div id="cartFreeDeliveryBar" class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+          <p id="cartFreeDeliveryText" class="text-[11px] font-extrabold text-emerald-900 mb-1.5">🚚 ₹99+ par FREE Delivery!</p>
+          <div class="w-full h-2 bg-emerald-200 rounded-full overflow-hidden">
+            <div id="cartFreeDeliveryFill" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="checkoutItemsList" class="space-y-2"></div>
+
+        <!-- You Might Also Like (Horizontal Swipe) -->
+        <div class="pt-2 border-t border-gray-200 space-y-2">
+          <h4 class="text-xs font-extrabold text-gray-900">✨ You might also like</h4>
+          <div id="cartQuickAddGrid" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+      </div>
+
+      <!-- Step 1 Bottom Sticky Bar -->
+      <div id="checkoutStep1Footer" class="px-4 py-3 border-t bg-white flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <p class="text-[10px] text-gray-500 font-bold">Items Total</p>
+          <p id="chkStep1TotalAmt" class="text-base font-extrabold text-gray-900">₹0</p>
+        </div>
+        <button type="button" onclick="goToCheckoutStep2()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-6 py-3.5 rounded-2xl shadow-md">Order Karein →</button>
+      </div>
+
+      <!-- STEP 2: CLEAN ADDRESS, BILL & CONFIRM -->
+      <div id="checkoutStep2" class="hidden p-4 overflow-y-auto flex-1 space-y-4">
+        <div id="chkErrorBox" class="hidden bg-red-50 border-2 border-red-400 text-red-800 rounded-2xl p-3 text-xs font-extrabold"></div>
+
+        <div class="bg-gray-50 border border-gray-200 rounded-2xl p-3.5 space-y-3">
+          <h4 class="text-xs font-extrabold text-gray-900">1️⃣ Customer Details</h4>
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">Mobile Number (10 Digits) *</label>
+            <input id="chkMobile1" type="tel" maxlength="10" oninput="recalculateCheckoutBill()" placeholder="10 ank ka mobile number" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-bold mt-1" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-gray-600">Naam (Optional)</label>
+              <input id="chkName" type="text" placeholder="Apna naam" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-xs mt-1" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-gray-600">Alternate No. (Optional)</label>
+              <input id="chkAltMobile" type="tel" maxlength="10" placeholder="Dusra number" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-xs mt-1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gray-50 border border-gray-200 rounded-2xl p-3.5 space-y-3">
+          <h4 class="text-xs font-extrabold text-gray-900">2️⃣ Delivery Address &amp; Area *</h4>
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">Apna Area / Gaon Chunein *</label>
+            <select id="chkZoneSelect" onchange="recalculateCheckoutBill()" class="w-full bg-white border border-emerald-300 rounded-xl px-3 py-2.5 text-xs font-bold mt-1"></select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-gray-600">Poora Pata aur Landmark *</label>
+            <input id="chkAddress" type="text" placeholder="Jaise: Gupta kirana ke peeche, peela makan" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2.5 text-xs mt-1" />
+          </div>
+          <div class="flex items-center justify-between bg-white border border-gray-200 rounded-xl px-3 py-2.5 gap-2">
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold text-gray-800">📍 Satellite Location Pin (Optional)</p>
+              <p id="chkLocText" class="text-[10px] text-gray-500 truncate">Tez delivery ke liye ghar par pin lagayein</p>
+            </div>
+            <button type="button" onclick="openLocationPickerModal('checkout')" class="bg-blue-50 text-blue-800 border border-blue-200 text-[11px] font-extrabold px-3 py-1.5 rounded-lg shrink-0">📍 Pin Karein</button>
+          </div>
+        </div>
+
+        <!-- Coupon & Coins -->
+        <div id="chkCouponSection" class="bg-white border border-gray-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex gap-2">
+            <input id="chkCouponInput" type="text" placeholder="Coupon Code (Optional)" class="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold uppercase" />
+            <button type="button" onclick="applyCheckoutCoupon()" class="bg-emerald-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl">Apply</button>
+          </div>
+          <p id="chkCouponFeedback" class="text-[11px] font-bold"></p>
+          <div id="chkCoinsToggleRow" class="hidden flex items-center justify-between pt-2 border-t border-gray-100">
+            <span id="chkCoinsAvailableLabel" class="text-xs font-extrabold text-amber-900">🪙 Use Coins</span>
+            <input id="chkUseCoinsCheckbox" type="checkbox" onchange="recalculateCheckoutBill()" class="w-5 h-5 accent-emerald-600" />
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="bg-gray-50 border border-gray-200 rounded-2xl p-3.5 space-y-2">
+          <label class="text-xs font-extrabold text-gray-900 block">3️⃣ Payment Method</label>
+          <select id="chkPayment" onchange="toggleCheckoutQr()" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-xs bg-white font-bold">
+            <option value="Cash on Delivery">💵 Cash on Delivery (Ghar par paise dein)</option>
+            <option value="UPI on Delivery">📱 UPI on Delivery (PhonePe / GPay / QR)</option>
+          </select>
+          <div id="chkUpiQrDisplay" class="hidden bg-white border border-gray-200 rounded-xl p-3 text-center space-y-1">
+            <img id="chkUpiQrImg" src="" class="hidden max-h-40 mx-auto rounded-lg border" />
+            <p id="chkUpiIdDisplay" class="text-xs font-extrabold text-emerald-700"></p>
+          </div>
+        </div>
+
+        <!-- Final Bill -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs space-y-1.5">
+          <div class="flex justify-between"><span>Items Total:</span><span id="billSubTotal" class="font-bold">₹0</span></div>
+          <div id="billDiscountRow" class="hidden flex justify-between text-emerald-700"><span>🎟️ Coupon Discount:</span><span id="billDiscountAmt" class="font-extrabold">-₹0</span></div>
+          <div id="billCoinDiscountRow" class="hidden flex justify-between text-amber-900"><span>🪙 Coins Discount:</span><span id="billCoinDiscountAmt" class="font-extrabold">-₹0</span></div>
+          <div class="flex justify-between"><span>Delivery Charge:</span><span id="billDelivery" class="font-bold text-emerald-700">FREE</span></div>
+          <p id="billMinOrderWarn" class="hidden text-[11px] font-extrabold text-red-600"></p>
+          <div class="flex justify-between text-base font-extrabold border-t border-emerald-200 pt-2 text-emerald-950">
+            <span>Total to Pay:</span>
+            <span id="billGrandTotal">₹0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 Sticky Confirm Button -->
+      <div id="checkoutStep2Footer" class="hidden px-4 py-3 border-t bg-white shrink-0">
+        <button type="button" onclick="placeOrder()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-lg">✅ Confirm Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SATELLITE MAP PICKER MODAL ==================== -->
+  <div id="locationPickerModal" onclick="if(event.target===this) closeLocationPickerModal()" class="hidden fixed inset-0 z-[60] bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="text-sm font-extrabold text-gray-900">📍 Satellite Map Se Ghar Chunein</h3>
+        <button type="button" onclick="closeLocationPickerModal()" class="text-gray-500 font-bold px-2">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="triggerAutoGpsLocation()" class="bg-emerald-600 text-white text-xs font-extrabold py-2.5 rounded-xl">🛰️ Current GPS</button>
+        <button type="button" onclick="openSatelliteMapPicker()" class="bg-blue-600 text-white text-xs font-extrabold py-2.5 rounded-xl">🗺️ Satellite View</button>
+      </div>
+      <div id="satelliteMapWrap" class="hidden space-y-2">
+        <p class="text-[11px] font-bold text-gray-600 text-center">Apne ghar ki chhat par tap karke Red Pin lagayein:</p>
+        <div id="leafletMapBox" class="w-full h-64 rounded-2xl border border-gray-300 overflow-hidden bg-gray-100"></div>
+        <button type="button" onclick="confirmSatelliteMapPin()" class="w-full bg-gray-900 text-white text-xs font-extrabold py-2.5 rounded-xl">✅ Yahi Location Save Karein</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ORDER TRACKER, CELEBRATION & PARCHA MODALS ==================== -->
+  <div id="orderTrackerModal" onclick="if(event.target===this) closeOrderTrackerModal()" class="hidden fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="app-fullscreen-sheet bg-white flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b flex items-center justify-between shrink-0">
+        <button type="button" onclick="closeOrderTrackerModal()" class="bg-gray-100 text-gray-800 text-xs font-extrabold px-3 py-1.5 rounded-xl">← Back</button>
+        <h3 id="trackerOrderTitle" class="text-sm font-extrabold">📦 Live Tracking</h3>
+        <button type="button" onclick="closeOrderTrackerModal()" class="text-gray-500 font-bold px-2">✕</button>
+      </div>
+      <div id="orderTrackerBody" class="p-4 overflow-y-auto flex-1 space-y-3"></div>
+    </div>
+  </div>
+
+  <div id="orderCelebrationModal" class="hidden fixed inset-0 z-[75] bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 text-center space-y-3 shadow-2xl">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl mx-auto">✅</div>
+      <h3 class="text-lg font-extrabold text-gray-900">🎉 Order Confirm Ho Gaya!</h3>
+      <p id="celebrationOrderInfo" class="text-xs text-gray-600 font-semibold"></p>
+      <div id="celebrationScratchBox" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-3 space-y-2">
+        <button type="button" id="scratchCardBtn" onclick="revealScratchCard()" class="w-full bg-amber-400 text-gray-950 font-extrabold text-xs py-3 rounded-xl">✨ Scratch Card Kholen!</button>
+        <p id="scratchCardResult" class="hidden text-xs font-extrabold text-emerald-800"></p>
+      </div>
+      <button type="button" onclick="sendWhatsAppLocationBackup()" class="w-full bg-green-600 text-white text-xs font-extrabold py-2.5 rounded-xl">📍 WhatsApp Location Bhejein</button>
+      <button type="button" onclick="closeOrderCelebration(true)" class="w-full bg-emerald-50 text-emerald-900 text-xs font-extrabold py-2.5 rounded-xl">📦 Live Order Track Karein</button>
+      <button type="button" onclick="closeOrderCelebration(false)" class="w-full bg-gray-100 text-gray-700 text-xs font-bold py-2 rounded-xl">🏠 Home</button>
+    </div>
+  </div>
+
+  <div id="parchaOrderModal" onclick="if(event.target===this) closeParchaOrderModal()" class="hidden fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="text-sm font-extrabold">📝 Parcha Photo Se Order Karein</h3>
+        <button type="button" onclick="closeParchaOrderModal()" class="text-gray-500 font-bold px-2">✕</button>
+      </div>
+      <input id="parchaName" type="text" placeholder="Aapka Naam *" class="w-full border rounded-xl px-3 py-2 text-xs" />
+      <input id="parchaMobile" type="tel" maxlength="10" placeholder="10-Digit Mobile Number *" class="w-full border rounded-xl px-3 py-2 text-xs" />
+      <input id="parchaAddress" type="text" placeholder="Ghar Ka Pata / Landmark *" class="w-full border rounded-xl px-3 py-2 text-xs" />
+      <div class="bg-gray-50 border border-dashed border-emerald-400 rounded-xl p-3 text-center space-y-2">
+        <label class="bg-emerald-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl cursor-pointer inline-block">
+          📷 Parcha Photo Chunein
+          <input type="file" accept="image/*" capture="environment" onchange="handleParchaPhotoUpload(event)" class="hidden" />
+        </label>
+        <input id="parchaImgUrl" type="hidden" />
+        <img id="parchaImgPreview" class="hidden max-h-40 mx-auto rounded-xl border" />
+      </div>
+      <button type="button" onclick="submitParchaOrder()" class="w-full bg-emerald-600 text-white font-extrabold text-xs py-3 rounded-2xl">✅ Parcha Order Bhejein</button>
+    </div>
+  </div>
+
+  <!-- ==================== HIDDEN STAFF LOGIN MODAL (5-TAP LOGO) ==================== -->
+  <div id="staffLoginModal" class="hidden fixed inset-0 z-[90] bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 class="text-base font-extrabold text-gray-900">🛡️ Staff / Admin Login</h3>
+        <button type="button" onclick="closeStaffLoginModal()" class="text-gray-500 font-bold">✕</button>
+      </div>
+      <input id="staffLoginIdInput" type="text" placeholder="Staff Mobile / ID (Admin ke liye khali chhodein)" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-xs" />
+      <input id="staffPassInput" type="password" placeholder="Admin Password ya Staff PIN *" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-xs" />
+      <button type="button" onclick="processStaffLogin()" class="w-full bg-gray-900 text-white font-extrabold text-xs py-3 rounded-xl">Login Karein</button>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN CONTROL PANEL (FULLSCREEN MODAL / VIEW) ==================== -->
+  <section id="adminSection" class="hidden max-w-3xl mx-auto px-3 pt-3 space-y-3">
+    <div class="bg-gray-900 text-white rounded-2xl p-3 flex items-center justify-between">
+      <div>
+        <h2 id="staffModeLabel" class="text-sm font-extrabold text-amber-400">🛡️ Admin Control Panel</h2>
+        <p id="staffCloudBadge" class="text-[10px] text-emerald-300">● Cloud Live</p>
+      </div>
+      <div class="flex gap-1.5">
+        <button type="button" onclick="closeAdminPanelAndLiveEdit()" class="bg-blue-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl">✏️ Live Edit Store</button>
+        <button type="button" onclick="closeAdminPanel()" class="bg-white text-gray-900 text-xs font-extrabold px-3 py-1.5 rounded-xl">🛍️ Store</button>
+      </div>
+    </div>
+
+    <!-- Admin Tabs -->
+    <div id="adminTabsNav" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      <button type="button" onclick="setAdminTab('orders')" id="admTabOrders" data-perm="orders" class="bg-gray-900 text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">📦 Orders <span id="badgeAdmOrders" class="hidden ml-1 bg-red-600 text-white text-[10px] px-1.5 rounded-full">0</span></button>
+      <button type="button" onclick="setAdminTab('hisab')" id="admTabHisab" data-perm="hisab" class="bg-white text-gray-700 border text-xs font-bold px-3 py-2 rounded-xl shrink-0">💰 Hisab &amp; Khata</button>
+      <button type="button" onclick="setAdminTab('sections')" id="admTabSections" data-perm="settings" class="bg-white text-gray-700 border text-xs font-bold px-3 py-2 rounded-xl shrink-0">🍱 Sections &amp; Rules</button>
+      <button type="button" onclick="setAdminTab('products')" id="admTabProducts" data-perm="products" class="bg-white text-gray-700 border text-xs font-bold px-3 py-2 rounded-xl shrink-0">🏷️ Products</button>
+      <button type="button" onclick="setAdminTab('categories')" id="admTabCategories" data-perm="products" class="bg-white text-gray-700 border text-xs font-bold px-3 py-2 rounded-xl shrink-0">📂 Categories</button>
+      <button type="button" onclick="setAdminTab('banners')" id="admTabBanners" data-perm="banners" class="bg-white text-gray-700 border text-xs font-bold px-3 py-2 rounded-xl shrink-0">🖼️ Banners</button>
+      <button type="button" onclick="setAdminTab('customers')" id="admTabCustomers" data-perm="customers" class="bg-white text-gray-700 border text-xs font-bold px-3 py-2 rounded-xl shrink-0">👥 Customers <span id="badgeNewCustDot" class="hidden ml-1 w-2 h-2 inline-block bg-red-600 rounded-full red-dot-pulse"></span></button>
+      <button type="button" onclick="setAdminTab('coupons')" id="admTabCoupons" data-perm="settings" class="bg-white text-gray-700 border text-xs font-bold px-3 py-2 rounded-xl shrink-0">🎟️ Coupons</button>
+      <button type="button" onclick="setAdminTab('staff')" id="admTabStaff" data-perm="settings" class="bg-white text-gray-700 border text-xs font-bold px-3 py-2 rounded-xl shrink-0">👥 Staff Access</button>
+      <button type="button" onclick="setAdminTab('settings')" id="admTabSettings" data-perm="settings" class="bg-white text-gray-700 border text-xs font-bold px-3 py-2 rounded-xl shrink-0">⚙️ Settings</button>
+    </div>
+
+    <!-- PANE: ORDERS -->
+    <div id="admPaneOrders" class="space-y-2.5">
+      <div class="grid grid-cols-2 gap-2 bg-white rounded-xl p-2 border">
+        <select id="adminOrderSectionFilter" onchange="refreshAllUI()" class="text-xs font-bold bg-transparent outline-none">
+          <option value="ALL">🛍️ All Sections</option>
+          <option value="daily">🛒 Daily Needs</option>
+          <option value="fastfood">🍕 Hot Fast Food</option>
+        </select>
+        <select id="adminOrderStatusFilter" onchange="refreshAllUI()" class="text-xs font-bold bg-transparent outline-none">
+          <option value="ALL">📦 All Status</option>
+          <option value="Pending">⏳ Pending</option>
+          <option value="Accepted">✅ Accepted</option>
+          <option value="Packed">📦 Packed</option>
+          <option value="Out for Delivery">🛵 Out for Delivery</option>
+          <option value="Delivered">🎉 Delivered</option>
+          <option value="Cancelled">❌ Cancelled</option>
+        </select>
+      </div>
+      <div id="adminOrdersContainer" class="space-y-2.5"></div>
+    </div>
+
+    <!-- PANE: DUAL HISAB (KIRANA vs FAST FOOD) & KHATA -->
+    <div id="admPaneHisab" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-3.5 border shadow-xs space-y-2">
+        <h3 class="text-sm font-extrabold">📊 Aaj Ki Sale (Kirana vs Fast Food Alag Hisab)</h3>
+        <div id="todayHisabGrid" class="grid grid-cols-2 gap-2 text-xs"></div>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 border shadow-xs space-y-2">
+        <h3 class="text-sm font-extrabold">📒 Grahak Udhaar / Jama Khata</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="khName" type="text" placeholder="Grahak ka naam *" class="border rounded-xl px-3 py-2 text-xs" />
+          <input id="khMobile" type="tel" maxlength="10" placeholder="Mobile" class="border rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <select id="khType" class="border rounded-xl px-2 py-2 text-xs bg-white font-bold">
+            <option value="UDHAAR">🔴 Udhaar</option>
+            <option value="JAMA">🟢 Jama</option>
+          </select>
+          <input id="khAmount" type="number" placeholder="₹ Amount *" class="border rounded-xl px-3 py-2 text-xs" />
+          <input id="khNote" type="text" placeholder="Note" class="border rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <button type="button" onclick="saveKhataEntry()" class="w-full bg-emerald-600 text-white text-xs font-bold py-2 rounded-xl">💾 Save Khata</button>
+        <div id="adminKhataList" class="space-y-1.5 pt-1"></div>
+      </div>
+    </div>
+
+    <!-- PANE: SECTIONS & DELIVERY RULES -->
+    <div id="admPaneSections" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-3.5 border space-y-2.5">
+        <h3 class="text-sm font-extrabold">🍱 Main Sections (Daily Needs / Fast Food / Add New)</h3>
+        <div id="adminSectionsList" class="space-y-2"></div>
+        <div class="border-t pt-2.5 space-y-2">
+          <p class="text-xs font-extrabold text-gray-700">+ Naya Section Jodein (e.g. Electronics)</p>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="newSecName" type="text" placeholder="Section Name *" class="border rounded-xl px-3 py-2 text-xs" />
+            <select id="newSecTheme" class="border rounded-xl px-3 py-2 text-xs bg-white">
+              <option value="sky">🔵 Sky Blue Theme</option>
+              <option value="mint">🟢 Mint Green Theme</option>
+              <option value="orange">🟠 Warm Orange Theme</option>
+              <option value="peach">🩷 Soft Peach Theme</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <label class="bg-gray-900 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer shrink-0">
+              📷 Tab Photo
+              <input type="file" accept="image/*" onchange="handleSectionPhotoUpload(event, 'newSecImgUrl')" class="hidden" />
+            </label>
+            <input id="newSecImgUrl" type="text" placeholder="Ya Photo URL" class="flex-1 border rounded-xl px-3 py-2 text-xs" />
+            <button type="button" onclick="addNewMainSection()" class="bg-emerald-600 text-white text-xs font-extrabold px-4 py-2 rounded-xl">+ Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-3.5 border space-y-2.5">
+        <h3 class="text-sm font-extrabold">🚚 Area-Wise Delivery Time &amp; Charge Rules</h3>
+        <input type="hidden" id="editZoneId" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="zName" type="text" placeholder="Area / Mohalla Name *" class="border rounded-xl px-3 py-2 text-xs" />
+          <input id="zDeliveryTime" type="text" placeholder="Time (e.g. 15 minutes) *" class="border rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="zMinOrder" type="number" placeholder="Min Order ₹" class="border rounded-xl px-2.5 py-2 text-xs" />
+          <input id="zCharge" type="number" placeholder="Charge ₹" class="border rounded-xl px-2.5 py-2 text-xs" />
+          <input id="zFreeAbove" type="number" placeholder="Free Above ₹" class="border rounded-xl px-2.5 py-2 text-xs" />
+        </div>
+        <button type="button" onclick="saveDeliveryZone()" class="w-full bg-emerald-600 text-white text-xs font-bold py-2 rounded-xl">💾 Save Delivery Rule</button>
+        <div id="adminZonesList" class="space-y-1.5"></div>
+      </div>
+    </div>
+
+    <!-- PANE: PRODUCTS -->
+    <div id="admPaneProducts" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-3.5 border space-y-2">
+        <h3 class="text-sm font-extrabold">➕ Product Add / Edit</h3>
+        <input type="hidden" id="editProdId" />
+        <input id="pName" type="text" placeholder="Product Name *" class="w-full border rounded-xl px-3 py-2 text-xs" />
+        <input id="pAliases" type="text" placeholder="Search Tags (chini, sugar, momos...)" class="w-full border rounded-xl px-3 py-2 text-xs" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="pSection" class="border rounded-xl px-3 py-2 text-xs bg-white font-bold"></select>
+          <select id="pCategory" class="border rounded-xl px-3 py-2 text-xs bg-white font-bold"></select>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5">
+          <input id="pPrice" type="number" placeholder="Rate ₹ *" class="border rounded-xl px-2 py-2 text-xs" />
+          <input id="pMrp" type="number" placeholder="MRP ₹" class="border rounded-xl px-2 py-2 text-xs" />
+          <input id="pStock" type="number" placeholder="Stock" class="border rounded-xl px-2 py-2 text-xs" />
+          <input id="pBonusCoins" type="number" placeholder="🪙 Coins" class="border rounded-xl px-2 py-2 text-xs" />
+        </div>
+        <div class="flex gap-1.5">
+          <label class="bg-gray-900 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer shrink-0">
+            📷 Photo
+            <input type="file" accept="image/*" onchange="handleSingleProdPhoto(event)" class="hidden" />
+          </label>
+          <input id="pImgUrlInput" type="text" placeholder="Photo URL" class="flex-1 border rounded-xl px-3 py-2 text-xs" />
+          <button type="button" onclick="saveProduct()" class="bg-emerald-600 text-white text-xs font-extrabold px-4 py-2 rounded-xl">Save</button>
+        </div>
+      </div>
+      <input id="adminProdSearchInput" type="text" oninput="refreshAllUI()" placeholder="🔍 Product khojein..." class="w-full bg-white border rounded-xl px-3 py-2 text-xs" />
+      <div id="adminProductsList" class="space-y-2"></div>
+    </div>
+
+    <!-- PANE: CATEGORIES -->
+    <div id="admPaneCategories" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-3.5 border space-y-2">
+        <h3 class="text-sm font-extrabold">📂 Category Add Karein</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="newCatInput" type="text" placeholder="Category Name *" class="border rounded-xl px-3 py-2 text-xs" />
+          <select id="newCatSection" class="border rounded-xl px-3 py-2 text-xs bg-white font-bold"></select>
+        </div>
+        <div class="flex gap-2">
+          <label class="bg-gray-900 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer shrink-0">
+            📷 Photo
+            <input type="file" accept="image/*" onchange="handleSectionPhotoUpload(event, 'newCatImgUrl')" class="hidden" />
+          </label>
+          <input id="newCatImgUrl" type="text" placeholder="Category Photo URL" class="flex-1 border rounded-xl px-3 py-2 text-xs" />
+          <button type="button" onclick="addCategory()" class="bg-emerald-600 text-white text-xs font-extrabold px-4 py-2 rounded-xl">+ Add</button>
+        </div>
+      </div>
+      <div id="adminCategoriesList" class="space-y-2"></div>
+    </div>
+
+    <!-- PANE: BANNERS -->
+    <div id="admPaneBanners" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-3.5 border space-y-2">
+        <h3 class="text-sm font-extrabold">🖼️ Banner Add Karein</h3>
+        <input id="bTitle" type="text" placeholder="Heading (Optional)" class="w-full border rounded-xl px-3 py-2 text-xs" />
+        <div class="flex gap-2">
+          <label class="bg-gray-900 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer shrink-0">
+            📷 Upload Photo
+            <input type="file" accept="image/*" onchange="handleSectionPhotoUpload(event, 'bImg')" class="hidden" />
+          </label>
+          <input id="bImg" type="text" placeholder="Banner Image URL" class="flex-1 border rounded-xl px-3 py-2 text-xs" />
+          <button type="button" onclick="saveBanner()" class="bg-emerald-600 text-white text-xs font-extrabold px-4 py-2 rounded-xl">Save</button>
+        </div>
+      </div>
+      <div id="adminBannersList" class="space-y-2"></div>
+    </div>
+
+    <!-- PANE: ALL CUSTOMERS (NEWEST TOP + RED DOT + BLUE TICK) -->
+    <div id="admPaneCustomers" class="hidden space-y-2.5">
+      <input id="adminCustSearchInput" type="text" oninput="refreshAllUI()" placeholder="🔍 Customer naam ya mobile khojein..." class="w-full bg-white border rounded-xl px-3 py-2 text-xs" />
+      <div id="adminCustomersList" class="space-y-2"></div>
+    </div>
+
+    <!-- PANE: COUPONS -->
+    <div id="admPaneCoupons" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-3.5 border space-y-2">
+        <h3 class="text-sm font-extrabold">🎟️ Coupon Add Karein</h3>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="cpCode" type="text" placeholder="CODE" class="border rounded-xl px-2.5 py-2 text-xs uppercase font-bold" />
+          <input id="cpValue" type="number" placeholder="₹ Off" class="border rounded-xl px-2.5 py-2 text-xs" />
+          <input id="cpMinOrder" type="number" placeholder="Min ₹" class="border rounded-xl px-2.5 py-2 text-xs" />
+        </div>
+        <button type="button" onclick="saveCoupon()" class="w-full bg-emerald-600 text-white text-xs font-bold py-2 rounded-xl">+ Save Coupon</button>
+      </div>
+      <div id="adminCouponsList" class="space-y-2"></div>
+    </div>
+
+    <!-- PANE: DYNAMIC STAFF PERMISSIONS -->
+    <div id="admPaneStaff" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-3.5 border space-y-2.5">
+        <h3 class="text-sm font-extrabold">👥 Dynamic Staff &amp; Permissions</h3>
+        <p class="text-[11px] text-gray-500">Jise jitni jimmedari deni ho utne boxes tick karein</p>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="stfName" type="text" placeholder="Staff Naam *" class="border rounded-xl px-2.5 py-2 text-xs" />
+          <input id="stfId" type="text" placeholder="ID / Mobile *" class="border rounded-xl px-2.5 py-2 text-xs" />
+          <input id="stfPin" type="text" placeholder="Login PIN *" class="border rounded-xl px-2.5 py-2 text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 text-xs bg-gray-50 p-2.5 rounded-xl">
+          <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" id="permOrdersDaily" checked /> 🛒 Kirana Orders</label>
+          <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" id="permOrdersFastfood" checked /> 🍕 Fast Food Orders</label>
+          <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" id="permLiveEdit" /> ✏️ Live Edit Mode</label>
+          <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" id="permProducts" /> 🏷️ Products &amp; Stock</label>
+          <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" id="permHisab" /> 💰 Hisab &amp; Khata</label>
+          <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" id="permCustomers" /> 👥 Customers</label>
+        </div>
+        <button type="button" onclick="saveDynamicStaff()" class="w-full bg-gray-900 text-white text-xs font-extrabold py-2.5 rounded-xl">+ Save Staff Member</button>
+        <div id="adminStaffList" class="space-y-1.5"></div>
+      </div>
+    </div>
+
+    <!-- PANE: SETTINGS (APP NAME, LOOT, COMBO, REFERRAL, STORE OPEN) -->
+    <div id="admPaneSettings" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-4 border space-y-2.5">
+        <h3 class="text-sm font-extrabold">⚙️ App Name, Loot Deal, Combo &amp; Referral Control</h3>
+        <div class="flex items-center justify-between bg-gray-50 p-2.5 rounded-xl">
+          <span class="text-xs font-bold">Store Status</span>
+          <button type="button" id="toggleStoreOpenBtn" onclick="toggleStoreOpen()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">🟢 Open</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-bold text-gray-500">App Name (Change Anytime)</label>
+            <input id="setAppName" type="text" class="w-full border rounded-xl px-3 py-2 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-gray-500">Default Delivery Time</label>
+            <input id="setDefaultDeliveryTime" type="text" class="w-full border rounded-xl px-3 py-2 text-xs font-bold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="setPhone" type="tel" placeholder="Store Helpline" class="border rounded-xl px-3 py-2 text-xs" />
+          <input id="setUpi" type="text" placeholder="UPI ID" class="border rounded-xl px-3 py-2 text-xs" />
+        </div>
+
+        <!-- Loot Deal Setup -->
+        <div class="bg-red-50 border border-red-200 rounded-xl p-2.5 space-y-1.5">
+          <p class="text-xs font-extrabold text-red-900">🔥 Aaj Ki Loot Deal (Daily Needs &amp; Fast Food)</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="setLootProdId" class="bg-white border rounded-lg px-2 py-1.5 text-xs"></select>
+            <input id="setLootPrice" type="number" placeholder="Daily Loot ₹" class="bg-white border rounded-lg px-2 py-1.5 text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="setFfLootProdId" class="bg-white border rounded-lg px-2 py-1.5 text-xs"></select>
+            <input id="setFfLootPrice" type="number" placeholder="FastFood Loot ₹" class="bg-white border rounded-lg px-2 py-1.5 text-xs" />
+          </div>
+        </div>
+
+        <!-- Family Combo Setup -->
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 space-y-1.5">
+          <p class="text-xs font-extrabold text-amber-950">📦 Sasta Family Combo Add Karein</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <input id="cbTitle" type="text" placeholder="Combo Name" class="bg-white border rounded-lg px-2 py-1.5 text-xs" />
+            <select id="cbSection" class="bg-white border rounded-lg px-2 py-1.5 text-xs">
+              <option value="daily">🛒 Daily Needs</option>
+              <option value="fastfood">🍕 Fast Food</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <input id="cbPrice" type="number" placeholder="Rate ₹" class="bg-white border rounded-lg px-2 py-1.5 text-xs" />
+            <input id="cbMrp" type="number" placeholder="MRP ₹" class="bg-white border rounded-lg px-2 py-1.5 text-xs" />
+            <button type="button" onclick="addFamilyCombo()" class="bg-amber-600 text-white text-xs font-extrabold rounded-lg">+ Add</button>
+          </div>
+          <div id="adminCombosList" class="space-y-1"></div>
+        </div>
+
+        <!-- Referral & Coin Controls -->
+        <div class="bg-purple-50 border border-purple-200 rounded-xl p-2.5 space-y-1.5">
+          <p class="text-xs font-extrabold text-purple-950">🤝 Dost Ko Bhejo &amp; Coin Controls</p>
+          <div class="grid grid-cols-3 gap-1.5">
+            <div><label class="text-[9px] font-bold">Refer Coins</label><input id="setReferCoins" type="number" class="w-full bg-white border rounded-lg px-2 py-1 text-xs" /></div>
+            <div><label class="text-[9px] font-bold">Dost Bonus</label><input id="setReferFriendCoins" type="number" class="w-full bg-white border rounded-lg px-2 py-1 text-xs" /></div>
+            <div><label class="text-[9px] font-bold">Min Order ₹</label><input id="setReferMinOrder" type="number" class="w-full bg-white border rounded-lg px-2 py-1 text-xs" /></div>
+          </div>
+        </div>
+
+        <button type="button" onclick="saveAdminSettings()" class="w-full bg-gray-900 text-white font-extrabold text-xs py-3 rounded-xl">💾 Save All Settings</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CUSTOMER DETAIL MODAL (ADMIN) -->
+  <div id="adminChatModal" onclick="if(event.target===this) closeAdminChatModal()" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="app-fullscreen-sheet bg-white flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b flex items-center justify-between shrink-0">
+        <button type="button" onclick="closeAdminChatModal()" class="bg-gray-100 text-gray-800 text-xs font-extrabold px-3 py-1.5 rounded-xl">← Back</button>
+        <h3 id="admChatTitle" class="text-xs font-extrabold truncate">Customer</h3>
+        <button type="button" onclick="closeAdminChatModal()" class="text-gray-500 font-bold px-2">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 space-y-3">
+        <div id="admCustomerInfoCard" class="bg-gray-50 border rounded-2xl p-3 text-xs space-y-1.5"></div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
+          <p class="text-xs font-extrabold text-amber-950">🪙 Bonus Coins Dein</p>
+          <div class="flex gap-2">
+            <input id="admBonusCoinAmt" type="number" placeholder="Coins" class="w-24 bg-white border rounded-xl px-2.5 py-1.5 text-xs" />
+            <input id="admBonusCoinReason" type="text" placeholder="Reason" class="flex-1 bg-white border rounded-xl px-2.5 py-1.5 text-xs" />
+            <button type="button" onclick="giveCustomerBonusCoins()" class="bg-amber-500 text-gray-950 text-xs font-extrabold px-3 py-1.5 rounded-xl">Add</button>
+          </div>
+        </div>
+        <div id="admChatMessages" class="h-44 overflow-y-auto bg-gray-50 rounded-xl p-2.5 space-y-2 border"></div>
+        <div class="flex gap-2">
+          <input id="admChatInput" type="text" placeholder="Reply likhein..." class="flex-1 border rounded-xl px-3 py-2 text-xs" />
+          <button type="button" onclick="sendAdminReply()" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COIN HISTORY & CONFIRM MODALS -->
+  <div id="coinHistoryModal" onclick="if(event.target===this) closeCoinHistoryModal()" class="hidden fixed inset-0 z-50 bg-black/65 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="app-fullscreen-sheet bg-white flex flex-col overflow-hidden">
+      <div class="bg-gray-900 text-white px-4 py-3.5 flex items-center justify-between shrink-0">
+        <h3 class="text-sm font-extrabold text-amber-300">🪙 Mere Coins (100 Coins = ₹1)</h3>
+        <button type="button" onclick="closeCoinHistoryModal()" class="bg-gray-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl">← Back</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 space-y-3">
+        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 flex justify-between items-center">
+          <div><p class="text-[11px] font-bold">Balance</p><p id="modalCoinBalanceText" class="text-xl font-extrabold">0 Coins</p></div>
+          <p id="modalCoinRupeeText" class="text-base font-extrabold text-emerald-700">₹0 OFF</p>
+        </div>
+        <div id="customerCoinHistoryList" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmActionModal" class="hidden fixed inset-0 z-[80] bg-black/65 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-3 shadow-2xl text-center">
+      <h3 class="text-sm font-extrabold text-gray-900">Confirm Karein</h3>
+      <p id="confirmModalText" class="text-xs text-gray-600"></p>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeConfirmModal()" class="flex-1 bg-gray-100 text-gray-800 text-xs font-extrabold py-2.5 rounded-xl">Cancel</button>
+        <button type="button" id="confirmModalYesBtn" class="flex-1 bg-red-600 text-white text-xs font-extrabold py-2.5 rounded-xl">✅ Haan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[95] bg-gray-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg text-center max-w-[90vw]"></div>
+
+  <script src="config.js" defer></script>
+  <script src="customer.js" defer></script>
+  <script src="admin.js" defer></script>
+</body>
+</html>
