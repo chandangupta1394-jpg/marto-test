@@ -1,9 +1,8 @@
-// ==================== MARTO 2.0 — CONFIG, FIREBASE & SMART CACHE ENGINE ====================
+// ==================== DAILY AVENUE — CONFIG, FIREBASE & SMART CACHE ENGINE ====================
 window.Marto = window.Marto || {};
 
 window.Marto.APP_CONFIG = {
-  name: "Marto",
-  shortName: "Marto",
+  defaultName: "Daily Avenue",
   cloudinaryCloudName: "ljzgqs3s",
   cloudinaryUploadPreset: "marto_upload",
   sukrauliCenter: [26.74215, 83.73124],
@@ -13,18 +12,34 @@ window.Marto.APP_CONFIG = {
 window.Marto.VERIFIED_TICK_SVG = `<svg class="inline-block w-4 h-4 text-sky-500 shrink-0 align-middle" viewBox="0 0 24 24" fill="currentColor" title="Verified Customer"><path d="M12 2l2.39 1.64 2.89-.19 1.09 2.68 2.48 1.5-.46 2.86L22 13l-1.61 2.51.46 2.86-2.48 1.5-1.09 2.68-2.89-.19L12 22l-2.39-1.64-2.89.19-1.09-2.68-2.48-1.5.46-2.86L2 13l1.61-2.51-.46-2.86 2.48-1.5 1.09-2.68 2.89.19L12 2zm-1.1 13.4l5.3-5.3-1.4-1.4-3.9 3.9-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg>`;
 
 window.Marto.DEFAULT_SECTIONS = [
-  { id: "daily", name: "Daily Needs", sub: "Kirana & Ration", theme: "mint", headerGrad: "daily", img: "", active: true, minOrder: 49, charge: 9, freeAbove: 99, deliveryTime: "20 minutes" },
-  { id: "fastfood", name: "Hot Fast Food", sub: "Garama-Garam Nashta", theme: "orange", headerGrad: "fastfood", img: "", active: true, minOrder: 60, charge: 15, freeAbove: 149, deliveryTime: "25 minutes" }
+  { id: "daily", name: "Daily Needs", sub: "Kirana & Ration", theme: "mint", img: "", active: true, minOrder: 49, charge: 9, freeAbove: 99, deliveryTime: "20 minutes" },
+  { id: "fastfood", name: "Hot Fast Food", sub: "Garama-Garam Nashta", theme: "orange", img: "", active: true, minOrder: 60, charge: 15, freeAbove: 149, deliveryTime: "25 minutes" }
 ];
 
 window.Marto.DEFAULT_ZONES = [
-  { id: "z_local", name: "Sukrauli Local (0 - 1 km)", deliveryTime: "15 minutes", maxKm: 1, minOrder: 49, charge: 9, freeAbove: 99 },
-  { id: "z_near", name: "Aas-paas Area / Gaon (1 - 2 km)", deliveryTime: "25 minutes", maxKm: 2, minOrder: 99, charge: 20, freeAbove: 249 }
+  { id: "z_local", name: "Sukrauli Local (0 - 1 km)", deliveryTime: "15 minutes", maxKm: 1.2, minOrder: 49, charge: 9, freeAbove: 99 },
+  { id: "z_near", name: "Aas-paas Area / Gaon (1 - 2 km)", deliveryTime: "25 minutes", maxKm: 2.5, minOrder: 99, charge: 20, freeAbove: 249 }
+];
+
+window.Marto.STAFF_PERMISSIONS_LIST = [
+  { key: "ordersDaily", label: "🛒 Kirana Orders" },
+  { key: "ordersFastfood", label: "🍕 Fast Food Orders" },
+  { key: "stock", label: "📊 Stock & Demand" },
+  { key: "products", label: "🏷️ Products Add/Edit" },
+  { key: "catBanner", label: "📂 Categories & Banners" },
+  { key: "shelvesDeals", label: "🎨 Shelves, Combos & Loot" },
+  { key: "couponsOffers", label: "🎟️ Coupons & Offers" },
+  { key: "hisabPos", label: "💰 Hisab & Walk-in POS" },
+  { key: "khata", label: "📒 Udhaar / Jama Khata" },
+  { key: "customersChat", label: "👥 Customers, Chat & Sujhav" },
+  { key: "ridersZones", label: "🛵 Riders & Area Rules" },
+  { key: "storeToggle", label: "⚙️ Store / FastFood Open-Close" }
 ];
 
 window.Marto.state = {
   currentAppMode: "customer",
   currentCustomerTab: "home",
+  activeCatDrilldown: null, // Category selected inside Categories tab
   currentAdminTab: "orders",
   currentDeliveryTab: "active",
   activeSectionId: "daily",
@@ -43,7 +58,6 @@ window.Marto.state = {
   localCustomer: JSON.parse(localStorage.getItem("marto_customer_profile") || "null"),
   staffSession: JSON.parse(localStorage.getItem("marto_staff_session") || "null"),
   appliedCoupon: null,
-  useCoinsInCheckout: false,
   tempProfileLoc: "",
   tempCheckoutLoc: "",
   lastOrderObj: null,
@@ -60,8 +74,9 @@ window.Marto.state = {
 
 window.Marto.storeData = {
   settings: {
-    appName: "Marto",
+    appName: "Daily Avenue",
     storeOpen: true,
+    fastFoodOpen: true,
     adminPassword: "Marto@2026",
     managerPin: "MGR2026",
     deliveryPin: "1122",
@@ -69,29 +84,42 @@ window.Marto.storeData = {
     upi: "",
     upiQr: "",
     defaultDeliveryTime: "20 minutes",
-    tagline: "Sukrauli • Daily Needs & Fast Food",
+    tagline: "Sukrauli • Daily Needs & Hot Fast Food",
     timing: "Subah 7:00 AM se Raat 9:30 PM tak",
-    closedMsg: "🔴 Dukaan abhi band hai — Kal subah fir order karein",
+    closedMsg: "🔴 Store abhi band hai — Kal subah fir order karein",
+    fastFoodClosedMsg: "🍕 Hot Fast Food abhi band hai — Kirana orders chalu hain!",
     areaNotice: "📍 Delivery Notice: Home delivery abhi local Sukrauli aur aas-paas ke area mein uplabdh hai.",
     lowStockLimit: 3,
     bannerSec: 4,
     bannerHeight: 136,
     bannerWidth: 100,
-    whatsappFooter: "Marto Sukrauli se kharidari ke liye dhanyavaad!",
+    whatsappFooter: "Daily Avenue Sukrauli se kharidari ke liye dhanyavaad!",
     couponEnabled: true,
     deliveryOtpEnabled: true,
     coinSystemEnabled: true,
     coinEarningEnabled: true,
     coinsPer100: 50,
-    coinMaxRedeemPct: 20,
     catalogVersion: 1,
     shopLat: null,
     shopLng: null,
+    // Seasonal Hero Backdrop Config (Admin Controlled)
+    heroEnabled: true,
+    heroTheme: "winter", // winter | summer | mint | festive
+    heroTextColor: "dark", // dark | white
+    heroMediaType: "image", // image | video | none
+    heroMediaUrl: "",
+    heroPosterUrl: "",
+    heroTag: "❄️ WINTER SPECIAL",
+    heroTitle: "Ghar Baithe Har Zaroorat",
+    // Mixed Order Rule (Daily Needs + Fast Food together)
+    mixedMinOrder: 60,
+    mixedCharge: 12,
+    mixedFreeAbove: 129,
+    // Pro Features
     parchaEnabled: true,
-    lootDealEnabled: false,
+    lootDealEnabled: true,
     lootDealProdId: "",
     lootDealPrice: 0,
-    lootDealColor: "red",
     fastFoodLootProdId: "",
     fastFoodLootPrice: 0,
     scratchCardEnabled: true,
@@ -100,7 +128,6 @@ window.Marto.storeData = {
     referFriendCoins: 50,
     referMinOrder: 99,
     combosEnabled: true,
-    fastFoodCookingNoteEnabled: true,
     loginGridProdIds: []
   },
   sections: [...window.Marto.DEFAULT_SECTIONS],
@@ -114,7 +141,7 @@ window.Marto.storeData = {
   suggestions: [],
   khata: [],
   deliveryPartners: [],
-  staffMembers: [], // Dynamic staff with custom permissions
+  staffMembers: [],
   coupons: [],
   deliveryZones: [...window.Marto.DEFAULT_ZONES],
   posSales: [],
@@ -132,7 +159,7 @@ window.Marto.maps = {
   confirmedBanDocs: new Set()
 };
 
-// ==================== ANTI-FRAUD: HARDWARE FINGERPRINT ====================
+// ==================== HARDWARE FINGERPRINT (ANTI-FRAUD) ====================
 window.Marto.getDeviceFingerprint = function () {
   if (window._martoFpCache) return window._martoFpCache;
   try {
@@ -242,6 +269,13 @@ window.Marto.normalizeProduct = function (p, idx = 0) {
   };
 };
 
+window.Marto.getVideoPosterUrl = function (videoUrl) {
+  if (!videoUrl || !videoUrl.includes("cloudinary.com")) return "";
+  return videoUrl
+    .replace("/video/upload/", "/video/upload/so_0,w_540,f_jpg,q_auto:eco/")
+    .replace(/\.(mp4|webm|mov)(\?.*)?$/i, ".jpg");
+};
+
 window.Marto.uploadToCloudinary = async function (fileOrDataUrl, resourceType = "image") {
   if (!fileOrDataUrl) return "";
   if (typeof fileOrDataUrl === "string" && !fileOrDataUrl.startsWith("data:")) return fileOrDataUrl;
@@ -254,12 +288,12 @@ window.Marto.uploadToCloudinary = async function (fileOrDataUrl, resourceType = 
     const json = await res.json();
     if (json && json.secure_url) {
       return resourceType === "video"
-        ? json.secure_url.replace("/upload/", "/upload/q_auto:eco,w_720,ac_none/")
+        ? json.secure_url.replace("/upload/", "/upload/q_auto:eco,w_540,ac_none/")
         : json.secure_url.replace("/upload/", "/upload/f_auto,q_auto/");
     }
     throw new Error(json?.error?.message || "Upload failed");
   } catch (e) {
-    window.showToast("⚠️ Photo upload fail hua, internet check karein");
+    window.showToast("⚠️ Upload fail hua, internet check karein");
     return typeof fileOrDataUrl === "string" ? fileOrDataUrl : "";
   }
 };
@@ -280,12 +314,12 @@ window.Marto.compressDataUrl = function (rawDataUrl, maxW = 480, quality = 0.76)
   });
 };
 
-// ==================== SMART PHONE CACHE (FIXED 90 vs 250 GLITCH) ====================
+// ==================== SMART PHONE CACHE (INDEXEDDB) ====================
 function openSmartCacheDb() {
   return new Promise((resolve) => {
     if (!window.indexedDB) { resolve(null); return; }
     try {
-      const req = indexedDB.open("marto_smart_cache_v2", 1);
+      const req = indexedDB.open("daily_avenue_cache_v1", 1);
       req.onupgradeneeded = (e) => {
         const idb = e.target.result;
         if (!idb.objectStoreNames.contains("cache_store")) idb.createObjectStore("cache_store");
@@ -302,7 +336,7 @@ window.Marto.loadSmartCacheFromPhone = async function () {
   return new Promise((resolve) => {
     try {
       const tx = idb.transaction("cache_store", "readonly");
-      const req = tx.objectStore("cache_store").get("catalog_snapshot_v2");
+      const req = tx.objectStore("cache_store").get("catalog_snapshot");
       req.onsuccess = () => resolve(req.result || null);
       req.onerror = () => resolve(null);
     } catch (e) { resolve(null); }
@@ -320,15 +354,14 @@ window.Marto.saveSmartCacheToPhone = async function (version, products, banners)
     const tx = idb.transaction("cache_store", "readwrite");
     tx.objectStore("cache_store").put({
       version: st.cachedCatalogVersion,
-      count: st.cachedProductsList.length,
       products: st.cachedProductsList,
       banners: st.cachedBannersList,
       savedAt: Date.now()
-    }, "catalog_snapshot_v2");
+    }, "catalog_snapshot");
   } catch (e) {}
 };
 
-// ==================== FIREBASE INITIALIZATION & 90% REDUCED READS SYNC ====================
+// ==================== FIREBASE INITIALIZATION & REAL-TIME SYNC ====================
 (async function initMartoFirebase() {
   const snapCache = await window.Marto.loadSmartCacheFromPhone();
   if (snapCache && Array.isArray(snapCache.products) && snapCache.products.length > 0) {
@@ -540,30 +573,49 @@ window.Marto.saveSmartCacheToPhone = async function (version, products, banners)
     const st = window.Marto.state;
     const totalCust = Object.keys(window.Marto.storeData.customers).length;
     if (st.lastKnownCustCount !== -1 && totalCust > st.lastKnownCustCount && st.staffSession) {
-      window.Marto.notifyAlert("👤 Naya Customer Juda!", "All Customers mein naya profile 🔴 Red Dot ke saath aaya hai.");
+      window.Marto.notifyAlert("👤 Naya Customer Juda!", "All Customers mein 🔴 Red Mark ke saath naya profile aaya hai.");
     }
     st.lastKnownCustCount = totalCust;
     window.Marto.scheduleFastUI();
   });
 
   onSnapshot(storeRef, async (snap) => {
-    const cb = document.getElementById("staffCloudBadge");
-    if (cb) cb.textContent = "● Cloud Live";
     if (snap.exists()) {
       const d = snap.data();
       const sd = window.Marto.storeData;
       const st = window.Marto.state;
       st.mainDataLoaded = true;
 
-      if (d.settings && !st.settingsDocLoaded) Object.assign(sd.settings, d.settings);
+      if (d.settings && !st.settingsDocLoaded) {
+        Object.assign(sd.settings, d.settings);
+        if (!d.settings.appName || d.settings.appName === "Marto") sd.settings.appName = "Daily Avenue";
+      }
       if (Array.isArray(d.sections) && d.sections.length) sd.sections = d.sections;
       if (Array.isArray(d.categories) && d.categories.length) sd.categories = d.categories;
       if (d.categoryMeta && typeof d.categoryMeta === "object") sd.categoryMeta = d.categoryMeta;
       if (Array.isArray(d.shelves)) sd.shelves = d.shelves;
-      if (Array.isArray(d.suggestions)) sd.suggestions = d.suggestions;
+      if (Array.isArray(d.suggestions)) {
+        if (st.lastKnownSugCount !== -1 && d.suggestions.length > st.lastKnownSugCount && st.staffSession) {
+          window.Marto.notifyAlert("💡 Naya Customer Sujhav!", d.suggestions[0]?.text || "Naya suggestion aaya hai.");
+        }
+        st.lastKnownSugCount = d.suggestions.length;
+        sd.suggestions = d.suggestions;
+      }
       if (Array.isArray(d.khata)) sd.khata = d.khata;
       if (Array.isArray(d.deliveryPartners)) sd.deliveryPartners = d.deliveryPartners;
-      if (Array.isArray(d.staffMembers)) sd.staffMembers = d.staffMembers;
+      if (Array.isArray(d.staffMembers)) {
+        sd.staffMembers = d.staffMembers;
+        // REAL-TIME STAFF KICKOUT: If Admin deleted or changed PIN of active staff, log them out immediately!
+        if (st.staffSession && st.staffSession.role === "staff") {
+          const stillValid = d.staffMembers.find(x => String(x.id) === String(st.staffSession.id) && String(x.pin) === String(st.staffSession.pin));
+          if (!stillValid) {
+            if (window.staffLogout) window.staffLogout();
+            window.showToast("🔒 Admin ne aapka Staff Access hata diya hai");
+          } else {
+            st.staffSession.perms = stillValid.perms || {};
+          }
+        }
+      }
       if (Array.isArray(d.coupons)) sd.coupons = d.coupons;
       if (Array.isArray(d.deliveryZones) && d.deliveryZones.length) sd.deliveryZones = d.deliveryZones;
       if (Array.isArray(d.posSales)) sd.posSales = d.posSales;
@@ -585,10 +637,9 @@ window.Marto.saveSmartCacheToPhone = async function (version, products, banners)
         sd.products = d.products.map((p, i) => window.Marto.normalizeProduct(p, i));
       }
       if (Array.isArray(d.banners) && d.banners.length) {
-        sd.banners = d.banners.map((b, i) => ({ mediaType: "image", position: "top", ...b, id: String(b.id || ("b" + i)) }));
+        sd.banners = d.banners.map((b, i) => ({ mediaType: "image", position: "mid1", section: "ALL", ...b, id: String(b.id || ("b" + i)) }));
       }
 
-      // Smart Cache Check: Prevents 90 vs 250 glitch while saving 90% Firebase reads!
       const remoteVer = Number(d.settings?.catalogVersion || 0);
       const cacheValid = st.cachedProductsList.length >= sd.products.length && st.cachedProductsList.length > 0 && remoteVer > 0 && remoteVer === st.cachedCatalogVersion;
       if (!cacheValid && !st.isFetchingCatalogDocs) {
@@ -599,7 +650,7 @@ window.Marto.saveSmartCacheToPhone = async function (version, products, banners)
           const bMap = new Map();
           colSnap.forEach(ds => {
             if (ds.id.startsWith("prod_")) pMap.set(ds.id.slice(5), window.Marto.normalizeProduct({ id: ds.id.slice(5), ...ds.data() }));
-            else if (ds.id.startsWith("ban_")) bMap.set(ds.id.slice(4), { mediaType: "image", position: "top", ...ds.data(), id: ds.id.slice(4) });
+            else if (ds.id.startsWith("ban_")) bMap.set(ds.id.slice(4), { mediaType: "image", position: "mid1", section: "ALL", ...ds.data(), id: ds.id.slice(4) });
           });
           if (pMap.size > 0) {
             const merged = new Map(sd.products.map(p => [p.id, p]));
@@ -636,13 +687,19 @@ window.Marto.sendPushAlert = async function (payload) {
 
 window.Marto.registerFcmToken = async function (role = "customer", keyId = "", silent = false) {
   try {
-    if (!("Notification" in window) || !("serviceWorker" in navigator)) return null;
+    if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+      if (!silent) window.showToast("⚠️ Is browser mein Push Notification supported nahi hai");
+      return null;
+    }
     let perm = Notification.permission;
     if (perm === "default") {
       if (silent) return null;
       perm = await Notification.requestPermission();
     }
-    if (perm !== "granted") return null;
+    if (perm !== "granted") {
+      if (!silent) window.showToast("⚠️ Browser settings se Notification Allow karein");
+      return null;
+    }
     const { getApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
     const { getMessaging, getToken, onMessage } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js");
     const swReg = await navigator.serviceWorker.register("/firebase-messaging-sw.js");
@@ -655,7 +712,7 @@ window.Marto.registerFcmToken = async function (role = "customer", keyId = "", s
     if (!window._martoFcmFgBound) {
       window._martoFcmFgBound = true;
       onMessage(messaging, (payload) => {
-        const t = payload?.notification?.title || "🛍️ Marto Alert";
+        const t = payload?.notification?.title || "🛍️ Daily Avenue";
         const b = payload?.notification?.body || "";
         window.Marto.notifyAlert(t, b);
       });
@@ -663,7 +720,10 @@ window.Marto.registerFcmToken = async function (role = "customer", keyId = "", s
     const fb = window.Marto.fb;
     if (fb && fb.db) {
       const tokRef = fb.doc(fb.db, "sukrauli_store", "fcm_tokens");
-      const patch = role === "staff" ? { staff: { [token]: Date.now() } } : (keyId ? { customers: { [keyId]: { [token]: Date.now() } } } : {});
+      let patch = {};
+      if (role === "staff") patch = { staff: { [token]: Date.now() } };
+      else if (role === "delivery") patch = { delivery: { [keyId || "default"]: { [token]: Date.now() } } };
+      else if (keyId) patch = { customers: { [keyId]: { [token]: Date.now() } } };
       if (Object.keys(patch).length) await fb.setDoc(tokRef, patch, { merge: true });
     }
     if (!silent) window.showToast("🔔 Push Notification ON Ho Gaya!");
