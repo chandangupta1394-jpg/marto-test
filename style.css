@@ -34,18 +34,24 @@ input, textarea, select { -webkit-user-select: text; user-select: text; }
 button, .da-btn { transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease, background-color 0.2s ease; }
 button:active, .da-btn:active { transform: scale(0.95); }
 
+/* Seasonal Hero Top & Sticky Bar Solid Match */
+.hero-top-winter { background: #7dd3fc; }
+.hero-top-summer { background: #fdba74; }
+.hero-top-mint { background: #6ee7b7; }
+.hero-top-festive { background: #fcd34d; }
+
 /* Seasonal Hero Backdrop Themes */
 .hero-theme-winter {
-  background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 52%, #e0f2fe 86%, #f4f6f9 100%);
+  background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 70%, #f4f6f9 100%);
 }
 .hero-theme-summer {
-  background: linear-gradient(180deg, #fdba74 0%, #fed7aa 52%, #ffedd5 86%, #f4f6f9 100%);
+  background: linear-gradient(180deg, #fdba74 0%, #fed7aa 70%, #f4f6f9 100%);
 }
 .hero-theme-mint {
-  background: linear-gradient(180deg, #6ee7b7 0%, #a7f3d0 52%, #d1fae5 86%, #f4f6f9 100%);
+  background: linear-gradient(180deg, #6ee7b7 0%, #a7f3d0 70%, #f4f6f9 100%);
 }
 .hero-theme-festive {
-  background: linear-gradient(180deg, #fcd34d 0%, #fde68a 52%, #fef3c7 86%, #f4f6f9 100%);
+  background: linear-gradient(180deg, #fcd34d 0%, #fde68a 70%, #f4f6f9 100%);
 }
 
 /* Connected Section Themes */
@@ -54,11 +60,12 @@ button:active, .da-btn:active { transform: scale(0.95); }
 .sec-theme-sky { background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 65%, #f4f6f9 100%); border-color: #7dd3fc; }
 .sec-theme-peach { background: linear-gradient(180deg, #ffe4e6 0%, #fff1f2 65%, #f4f6f9 100%); border-color: #fda4af; }
 
-/* Seamless Hero Media Edge Blend */
+/* Seamless Hero Media Edge Blend (Solid Top, Soft Bottom Feather) */
 .hero-media-blend {
-  mask-image: linear-gradient(to bottom, rgba(0,0,0,0.92) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.92) 0%, rgba(0,0,0,1) 25%, rgba(0,0,0,1) 75%, rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
 }
+
 
 /* Blinkit Login Horizontal Marquee */
 @keyframes marqueeLeft { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
