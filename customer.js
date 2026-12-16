@@ -393,7 +393,7 @@
   };
 
   // ==================== SEASONAL HERO BACKDROP (FIXED SIZE + 3-LAYER SLOW NETWORK FALLBACK) ====================
-    function renderHeroBackdrop() {
+      function renderHeroBackdrop() {
     const s = sd().settings || {};
     const topWrap = document.getElementById("heroBackdropWrapper");
     const botWrap = document.getElementById("heroBottomGraphicArea");
@@ -407,8 +407,8 @@
     botWrap.classList.add(`hero-theme-${theme}`);
     handleScrollHeaderTransition();
 
-    const themeColors = { winter: "#7dd3fc", summer: "#fdba74", mint: "#6ee7b7", festive: "#fcd34d" };
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeColors[theme] || "#7dd3fc");
+    const themeColors = { winter: "#72bfe2", summer: "#fdba74", mint: "#6ee7b7", festive: "#fcd34d" };
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeColors[theme] || "#72bfe2");
 
     const isWhiteText = s.heroTextColor === "white";
     document.getElementById("headerAppName")?.classList.toggle("text-white", isWhiteText);
@@ -426,17 +426,28 @@
     const isVideo = s.heroMediaType === "video" && !slowNet;
     const posterUrl = s.heroPosterUrl || M().getVideoPosterUrl(s.heroMediaUrl);
 
+    const bottomCurveSvg = `
+      <svg viewBox="0 0 1440 70" preserveAspectRatio="none" class="pointer-events-none absolute -bottom-px left-0 right-0 z-20 w-full h-4">
+        <path fill="#f4f6f9" d="M0,38 C240,68 480,10 720,38 C960,66 1200,14 1440,36 L1440,70 L0,70 Z"></path>
+      </svg>`;
+
     if (isVideo) {
       mediaBox.innerHTML = `
-        <div class="relative w-full h-28 overflow-hidden hero-media-blend">
-          ${posterUrl ? `<img src="${escapeHtml(posterUrl)}" class="absolute inset-0 w-full h-full object-cover" alt="" />` : ""}
-          <video id="heroLoopVideo" muted loop playsinline autoplay preload="metadata" poster="${escapeHtml(posterUrl)}" class="relative z-10 w-full h-full object-cover" src="${escapeHtml(s.heroMediaUrl)}"></video>
+        <div class="relative w-full h-36 overflow-hidden">
+          <div class="w-full h-full hero-media-blend">
+            ${posterUrl ? `<img src="${escapeHtml(posterUrl)}" class="absolute inset-0 w-full h-full object-cover" alt="" />` : ""}
+            <video id="heroLoopVideo" muted loop playsinline autoplay preload="metadata" poster="${escapeHtml(posterUrl)}" class="relative z-10 w-full h-full object-cover" src="${escapeHtml(s.heroMediaUrl)}"></video>
+          </div>
+          ${bottomCurveSvg}
         </div>`;
     } else {
       const imgSrc = s.heroMediaType === "video" ? (posterUrl || s.heroMediaUrl) : s.heroMediaUrl;
       mediaBox.innerHTML = `
-        <div class="relative w-full h-28 overflow-hidden hero-media-blend">
-          <img src="${escapeHtml(imgSrc)}" loading="eager" class="w-full h-full object-cover" alt="Special" />
+        <div class="relative w-full h-36 overflow-hidden">
+          <div class="w-full h-full hero-media-blend">
+            <img src="${escapeHtml(imgSrc)}" loading="eager" class="w-full h-full object-cover" alt="Special" />
+          </div>
+          ${bottomCurveSvg}
         </div>`;
     }
   }
