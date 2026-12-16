@@ -35,23 +35,23 @@ button, .da-btn { transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
 button:active, .da-btn:active { transform: scale(0.95); }
 
 /* Seasonal Hero Top & Sticky Bar Solid Match */
-.hero-top-winter { background: #7dd3fc; }
+.hero-top-winter { background: #72bfe2; }
 .hero-top-summer { background: #fdba74; }
 .hero-top-mint { background: #6ee7b7; }
 .hero-top-festive { background: #fcd34d; }
 
 /* Seasonal Hero Backdrop Themes */
 .hero-theme-winter {
-  background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 70%, #f4f6f9 100%);
+  background: linear-gradient(180deg, #72bfe2 0%, #8fd0ec 75%, #f4f6f9 100%);
 }
 .hero-theme-summer {
-  background: linear-gradient(180deg, #fdba74 0%, #fed7aa 70%, #f4f6f9 100%);
+  background: linear-gradient(180deg, #fdba74 0%, #fed7aa 75%, #f4f6f9 100%);
 }
 .hero-theme-mint {
-  background: linear-gradient(180deg, #6ee7b7 0%, #a7f3d0 70%, #f4f6f9 100%);
+  background: linear-gradient(180deg, #6ee7b7 0%, #a7f3d0 75%, #f4f6f9 100%);
 }
 .hero-theme-festive {
-  background: linear-gradient(180deg, #fcd34d 0%, #fde68a 70%, #f4f6f9 100%);
+  background: linear-gradient(180deg, #fcd34d 0%, #fde68a 75%, #f4f6f9 100%);
 }
 
 /* Connected Section Themes */
@@ -60,11 +60,12 @@ button:active, .da-btn:active { transform: scale(0.95); }
 .sec-theme-sky { background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 65%, #f4f6f9 100%); border-color: #7dd3fc; }
 .sec-theme-peach { background: linear-gradient(180deg, #ffe4e6 0%, #fff1f2 65%, #f4f6f9 100%); border-color: #fda4af; }
 
-/* Seamless Hero Media Edge Blend (Solid Top, Soft Bottom Feather) */
+/* Top-Only Soft Seam Blend (No Bottom Blur!) */
 .hero-media-blend {
-  mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 100%);
 }
+
 
 
 /* Blinkit Login Horizontal Marquee */
