@@ -15,6 +15,8 @@
   let prodScrollObserver = null;
 
   const HERO_THEME_CLASSES = ["hero-theme-winter", "hero-theme-summer", "hero-theme-mint", "hero-theme-festive"];
+  const HERO_TOP_CLASSES = ["hero-top-winter", "hero-top-summer", "hero-top-mint", "hero-top-festive"];
+
   const SECTION_THEME_CLASSES = {
     mint: "sec-theme-mint",
     orange: "sec-theme-orange",
@@ -74,19 +76,26 @@
     window.refreshAllUI();
   });
 
-  function handleScrollHeaderTransition() {
+    function handleScrollHeaderTransition() {
     const topBrand = document.getElementById("heroTopBrandRow");
     const stickyBar = document.getElementById("stickySearchBarWrap");
     const heroVid = document.getElementById("heroLoopVideo");
     if (!topBrand || !stickyBar) return;
     const scrolledPast = topBrand.getBoundingClientRect().bottom <= 6;
-    stickyBar.classList.toggle("bg-white", scrolledPast);
-    stickyBar.classList.toggle("shadow-sm", scrolledPast);
+    const theme = sd().settings?.heroTheme || "winter";
+    HERO_TOP_CLASSES.forEach(c => stickyBar.classList.remove(c));
+    if (scrolledPast) {
+      stickyBar.classList.add("bg-white", "shadow-sm");
+    } else {
+      stickyBar.classList.remove("bg-white", "shadow-sm");
+      stickyBar.classList.add(`hero-top-${theme}`);
+    }
     if (heroVid) {
       if (scrolledPast && !heroVid.paused) heroVid.pause();
       else if (!scrolledPast && heroVid.paused) heroVid.play().catch(() => {});
     }
   }
+
 
   window.refreshAllUI = function () {
     if (window.Marto.refreshCustomerUI) window.Marto.refreshCustomerUI();
@@ -384,18 +393,22 @@
   };
 
   // ==================== SEASONAL HERO BACKDROP (FIXED SIZE + 3-LAYER SLOW NETWORK FALLBACK) ====================
-  function renderHeroBackdrop() {
+    function renderHeroBackdrop() {
     const s = sd().settings || {};
     const topWrap = document.getElementById("heroBackdropWrapper");
     const botWrap = document.getElementById("heroBottomGraphicArea");
     const mediaBox = document.getElementById("heroMediaBox");
     if (!topWrap || !botWrap || !mediaBox) return;
 
-    const themeCls = `hero-theme-${s.heroTheme || "winter"}`;
-    [topWrap, botWrap].forEach(el => {
-      HERO_THEME_CLASSES.forEach(c => el.classList.remove(c));
-      el.classList.add(themeCls);
-    });
+    const theme = s.heroTheme || "winter";
+    HERO_THEME_CLASSES.forEach(c => { topWrap.classList.remove(c); botWrap.classList.remove(c); });
+    HERO_TOP_CLASSES.forEach(c => topWrap.classList.remove(c));
+    topWrap.classList.add(`hero-top-${theme}`);
+    botWrap.classList.add(`hero-theme-${theme}`);
+    handleScrollHeaderTransition();
+
+    const themeColors = { winter: "#7dd3fc", summer: "#fdba74", mint: "#6ee7b7", festive: "#fcd34d" };
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeColors[theme] || "#7dd3fc");
 
     const isWhiteText = s.heroTextColor === "white";
     document.getElementById("headerAppName")?.classList.toggle("text-white", isWhiteText);
@@ -415,14 +428,14 @@
 
     if (isVideo) {
       mediaBox.innerHTML = `
-        <div class="relative w-full h-24 rounded-2xl overflow-hidden hero-media-blend">
+        <div class="relative w-full h-28 overflow-hidden hero-media-blend">
           ${posterUrl ? `<img src="${escapeHtml(posterUrl)}" class="absolute inset-0 w-full h-full object-cover" alt="" />` : ""}
           <video id="heroLoopVideo" muted loop playsinline autoplay preload="metadata" poster="${escapeHtml(posterUrl)}" class="relative z-10 w-full h-full object-cover" src="${escapeHtml(s.heroMediaUrl)}"></video>
         </div>`;
     } else {
       const imgSrc = s.heroMediaType === "video" ? (posterUrl || s.heroMediaUrl) : s.heroMediaUrl;
       mediaBox.innerHTML = `
-        <div class="relative w-full h-24 rounded-2xl overflow-hidden hero-media-blend">
+        <div class="relative w-full h-28 overflow-hidden hero-media-blend">
           <img src="${escapeHtml(imgSrc)}" loading="eager" class="w-full h-full object-cover" alt="Special" />
         </div>`;
     }
