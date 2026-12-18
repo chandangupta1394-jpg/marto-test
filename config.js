@@ -664,7 +664,13 @@ window.Marto.saveSmartCacheToPhone = async function (version, products, banners)
           }
           await window.Marto.saveSmartCacheToPhone(remoteVer || Date.now(), sd.products, sd.banners);
         } catch (e) {}
-        st.isFetchingCatalogDocs = false;
+                st.isFetchingCatalogDocs = false;
+      }
+      // Safety net: agar "daily" section hat jaye par products maujood hon, to wapas jod do
+      if (!sd.sections.some(s => s.id === "daily") && sd.products.some(p => (p.section || "daily") === "daily")) {
+        sd.sections.unshift({ ...window.Marto.DEFAULT_SECTIONS[0] });
+        st.activeSectionId = "daily";
+        if (window.Marto.performCloudWrite) window.Marto.performCloudWrite();
       }
       window.Marto.scheduleFastUI();
     }
